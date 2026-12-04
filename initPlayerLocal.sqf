@@ -58,3 +58,7 @@ addMissionEventHandler ["EntityKilled", {
 		};
 	};
 }];
+
+// Roadblocks
+execVM "scripts\spawnRoadblock1.sqf";
+execVM "scripts\spawnRoadblock2.sqf";
