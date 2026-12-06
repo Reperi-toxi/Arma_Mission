@@ -216,3 +216,8 @@ private _sectors = [
         diag_log format ["[TAG_fnc_setupFlag] Flag variable undefined for marker %1", _marker];
     };
 } forEach _sectors;
+
+
+// display info on main markers
+[] execVM "scripts\Map\airbaseMarker.sqf";
+[] execVM "scripts\Map\navalMarker.sqf";
