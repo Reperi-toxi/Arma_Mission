@@ -1,7 +1,9 @@
 params ["_target", "_caller", "_actionId"];
 
-// Remove the capture option from this flagpole
-_target removeAction _actionId;
+private _newSide = side group _caller;
+
+// Update tower ownership globally + JIP so owning side no longer sees the capture action
+_target setVariable ["TAG_towerOwner", _newSide, true];
 
 // Swap to NATO flag across all clients and JIP
 [_target, "\A3\Data_F\Flags\flag_NATO_CO.paa"] remoteExec ["setFlagTexture", 0, _target];
@@ -32,7 +34,7 @@ if (_caller == player) then {
     systemChat format ["+$100 (Flag captured! Balance: $%1)", playerMoney];
 };
 
-// Notify
+// Notify all players
 private _intelText = if (_revealedOutposts > 0) then {
     format ["\nRecon revealed %1 outpost(s) nearby.", _revealedOutposts]
 } else {

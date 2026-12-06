@@ -103,3 +103,101 @@ addMissionEventHandler ["EntityCreated", {
         };
     };
 }];
+
+
+
+// enemy garrison dynamic spawn and despawn *******************************
+// here we can edit the distance of spawn and despawn as well as the number of garrisoned enemies
+
+if (!isServer) exitWith {};
+
+[] spawn {
+    // Format: [markerPrefix, spawnDist, despawnDist, [minEnemies, maxEnemies], patrolRadius, side]
+    private _siteRules = [
+        ["Outpost_",  1100, 1200,  [6, 14],  80,  east],
+        ["Resource_", 1000, 1100, [10, 20], 110, east],
+        ["Tower_",    900, 1000,  [3, 6],   45,  east]
+    ];
+
+    private _allowRespawn = true; // true = can re-spawn if players return; false = permanent despawn
+    private _activeSites = createHashMap; // markerName -> [unitsArray, despawnDist, mkrPos]
+    private _permanentlyCleared = [];     // markers that should never respawn if _allowRespawn is false
+
+    while {true} do {
+        sleep 5;
+
+        // 1. Check for sites to SPAWN
+        {
+            private _mkr = _x;
+
+            if (!(_mkr in _activeSites) && {!(_mkr in _permanentlyCleared)}) then {
+                {
+                    _x params ["_prefix", "_spawnDist", "_despawnDist", "_countRange", "_radius", "_side"];
+
+                    if (_mkr find _prefix == 0) exitWith {
+                        private _mkrPos = getMarkerPos _mkr;
+
+                        if ({_x distance2D _mkrPos <= _spawnDist} count allPlayers > 0) then {
+                            // Snapshot existing AI units before spawning so we only track newly spawned ones
+                            private _beforeUnits = allUnits select {side _x == _side};
+
+                            [_mkr, _countRange, _radius, _side] execVM "scripts\spawnEnemyGarrison.sqf";
+
+                            // Wait briefly for spawnEnemyGarrison.sqf to finish creating units
+                            [_mkr, _mkrPos, _despawnDist, _side, _beforeUnits, _activeSites] spawn {
+                                params ["_mkr", "_mkrPos", "_despawnDist", "_side", "_beforeUnits", "_activeSites"];
+                                sleep 1;
+
+                                private _newUnits = (allUnits select {side _x == _side}) - _beforeUnits;
+                                _activeSites set [_mkr, [_newUnits, _despawnDist, _mkrPos]];
+                            };
+                        };
+                    };
+                } forEach _siteRules;
+            };
+        } forEach allMapMarkers;
+
+        // 2. Check active sites to DESPAWN when all players are far away
+        private _toRemove = [];
+
+        {
+            private _mkr = _x;
+            _y params ["_trackedUnits", "_despawnDist", "_mkrPos"];
+
+            // Filter to alive units still around the site
+            private _aliveUnits = _trackedUnits select {alive _x && {!isNull _x}};
+
+            // If all garrison units were killed, mark site cleared so it doesn't refill
+            if (count _aliveUnits == 0) then {
+                _toRemove pushBack _mkr;
+                if (!_allowRespawn) then {
+                    _permanentlyCleared pushBackUnique _mkr;
+                };
+            } else {
+                // Despawn only when NO player is within _despawnDist
+                if ({_x distance2D _mkrPos <= _despawnDist} count allPlayers == 0) then {
+                    private _groupsToDelete = [];
+                    {
+                        private _grp = group _x;
+                        if (!isNull _grp) then {
+                            _groupsToDelete pushBackUnique _grp;
+                        };
+                        deleteVehicle _x;
+                    } forEach _aliveUnits;
+
+                    {
+                        if (!isNull _x && {count units _x == 0}) then {
+                            deleteGroup _x;
+                        };
+                    } forEach _groupsToDelete;
+
+                    _toRemove pushBack _mkr;
+                };
+            };
+        } forEach _activeSites;
+
+        {
+            _activeSites deleteAt _x;
+        } forEach _toRemove;
+    };
+};

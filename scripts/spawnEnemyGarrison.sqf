@@ -96,3 +96,5 @@ if (count units _patrolGroup > 0) then {
     _patrolGroup setSpeedMode "LIMITED";
     [_patrolGroup, _centerPos, _radius * 0.8] call BIS_fnc_taskPatrol;
 };
+
+[_garrisonGroup, _patrolGroup]
