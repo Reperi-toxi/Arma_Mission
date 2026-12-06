@@ -105,7 +105,6 @@ addMissionEventHandler ["EntityCreated", {
 }];
 
 
-
 // enemy garrison dynamic spawn and despawn *******************************
 // here we can edit the distance of spawn and despawn as well as the number of garrisoned enemies
 
@@ -114,9 +113,9 @@ if (!isServer) exitWith {};
 [] spawn {
     // Format: [markerPrefix, spawnDist, despawnDist, [minEnemies, maxEnemies], patrolRadius, side]
     private _siteRules = [
-        ["Outpost_",  1100, 1200,  [6, 14],  80,  east],
-        ["Resource_", 1000, 1100, [10, 20], 110, east],
-        ["Tower_",    900, 1000,  [3, 6],   45,  east]
+        ["Outpost_",  1100, 1200,  [14, 20],  80,  east],
+        ["Resource_", 1000, 1100, [8, 12], 70, east],
+        ["Tower_",    900, 1000,  [3, 6],   50,  east]
     ];
 
     private _allowRespawn = true; // true = can re-spawn if players return; false = permanent despawn

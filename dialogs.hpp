@@ -67,12 +67,13 @@ class infantrySpawnMenu
 		};
 	};
 };
+
 class RscTitles
 {
 	class MoneyHUD
 	{
 		idd = -1;
-		duration = 1e+11; // Stays on screen indefinitely
+		duration = 1e+11; 
 		fadeIn = 0;
 		fadeOut = 0;
 		onLoad = "uiNamespace setVariable ['MoneyHUD_Display', _this select 0];";
@@ -82,19 +83,33 @@ class RscTitles
 			class MoneyText: RscText
 			{
 				idc = 1001;
-				style = 1; // ST_RIGHT (right-aligned text)
+				style = 1; 
+				shadow = 1; 
 				text = "Money: $0";
-                x = 0.41 * safezoneW + safezoneX; 
-				y = 0.02 * safezoneH + safezoneY; 
-				w = 0.18 * safezoneW;
+				x = 0.34 * safezoneW + safezoneX;
+				y = 0.02 * safezoneH + safezoneY;
+				w = 0.14 * safezoneW;
 				h = 0.04 * safezoneH;
 				sizeEx = 0.045;
-				colorText[] = {0.19, 0.19, 0.19, 1}; // text color
+				colorText[] = {0.82, 0.78, 0.65, 0.95}; 
+			};
+
+			class SupportText: RscText
+			{
+				idc = 1002;
+				style = 0; 
+				shadow = 1; 
+				text = "US Support: Minimal";
+				x = 0.49 * safezoneW + safezoneX;
+				y = 0.02 * safezoneH + safezoneY;
+				w = 0.22 * safezoneW;
+				h = 0.04 * safezoneH;
+				sizeEx = 0.045;
+				colorText[] = {0.65, 0.76, 0.58, 0.95}; 
 			};
 		};
 	};
 };
-
 
 class MainMenu
 {
