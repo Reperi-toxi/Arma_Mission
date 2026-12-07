@@ -16,6 +16,7 @@ waitUntil { !isNull player && { time > 0 } };
 [] execVM "scripts\Map\outpostMarker.sqf";
 [] execVM "scripts\Map\towerMarker.sqf";
 [] execVM "scripts\Map\unknownMarker.sqf";
+[] execVM "scripts\Map\resourceMarker.sqf";
 
 
 // close hint with PgDn button *************************************************

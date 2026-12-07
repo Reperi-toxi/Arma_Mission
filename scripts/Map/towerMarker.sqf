@@ -86,7 +86,7 @@ TAG_fnc_findHoveredTower = {
             } else {
                 hint parseText (
                     "<t size='1.2' color='#ffaa00' align='left'>TOWER INTEL</t><br/>" +
-                    "<t size='0.9' color='#ff6666' align='left'>Status: Guarded</t><br/><br/>" +
+                    "<t size='0.9' color='#ff6666' align='left'>Status: Light garrison</t><br/><br/>" +
                     "<t size='0.95' align='left'>Elevated enemy watchtower. Small garrison and perimeter sentries reported around the tower base. Capture the tower to gain more intel on the surrounding area.</t>"
                 );
             };

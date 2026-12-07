@@ -6,17 +6,17 @@ if (!hasInterface) exitWith {};
     private _mapCtrl = _mapDisplay displayCtrl 51;
     waitUntil {!isNull _mapCtrl};
 
-    // Unique IDC 9914 for Unknown Marker
-    private _tooltip = _mapDisplay displayCtrl 9914;
+    // Unique IDC 9915 for Unknown Marker
+    private _tooltip = _mapDisplay displayCtrl 9915;
     if (isNull _tooltip) then {
-        _tooltip = _mapDisplay ctrlCreate ["RscStructuredText", 9914];
+        _tooltip = _mapDisplay ctrlCreate ["RscStructuredText", 9915];
         _tooltip ctrlSetBackgroundColor [0.05, 0.05, 0.05, 0.88];
         _tooltip ctrlShow false;
     };
 
     _mapCtrl ctrlAddEventHandler ["MouseMoving", {
         params ["_ctrl", "_mouseX", "_mouseY"];
-        private _tooltip = (ctrlParent _ctrl) displayCtrl 9914;
+        private _tooltip = (ctrlParent _ctrl) displayCtrl 9915;
         if (isNull _tooltip) exitWith {};
 
         if ((markerType "marker_unknown") != "" && {markerAlpha "marker_unknown" > 0}) then {

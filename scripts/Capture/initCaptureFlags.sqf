@@ -96,10 +96,11 @@ private _sectors = [
     ["Flag_tower_4", "Tower_4", "Tower"],
 
     // Outposts
-    ["Flag_outpost_1", "Outpost_1", "Outpost"]
+    ["Flag_outpost_1", "Outpost_1", "Outpost"],
+    ["Flag_outpost_2", "Outpost_2", "Outpost"],
 
-    // Resources (uncomment as placed in Eden)
-    // ["Flag_resource_1", "Resource_1", "Resource"]
+    // Resources 
+    ["Flag_resource_1", "Resource_1", "Resource"]
 ];
 
 {
@@ -149,3 +150,46 @@ private _outpostPairs = _sectors select { (toLower (_x select 2)) isEqualTo "out
         sleep _interval;
     };
 };
+
+// Proximity reveal for Resource bases ***********************************************
+private _resourcePairs = _sectors select { (toLower (_x select 2)) isEqualTo "resource" };
+
+[_resourcePairs, _REVEAL_RADIUS, _REVEAL_CHECK_INTERVAL] spawn {
+    params ["_pairs", "_radius", "_interval"];
+
+    // Markers we've already handled, so we stop checking them
+    private _revealed = createHashMap;
+
+    while { count _revealed < count _pairs } do {
+        if (alive player) then {
+            {
+                _x params ["_flagVar", "_marker"];
+
+                if !(_revealed getOrDefault [_marker, false]) then {
+                    // Already revealed by a captured watchtower or another script
+                    if (markerAlpha _marker > 0) then {
+                        _revealed set [_marker, true];
+                    } else {
+                        private _flag = missionNamespace getVariable [_flagVar, objNull];
+                        if (!isNull _flag && { player distance2D _flag <= _radius }) then {
+                            _marker setMarkerAlphaLocal 1;
+                            _revealed set [_marker, true];
+                        };
+                    };
+                };
+            } forEach _pairs;
+        };
+        sleep _interval;
+    };
+};
+
+
+// 200$ passive income from each captured resource base ************************************
+
+TAG_fnc_addResourceIncome = {
+    params ["_amount"];
+    if (!hasInterface) exitWith {};
+
+    playerMoney = (missionNamespace getVariable ["playerMoney", 0]) + _amount;
+    systemChat format ["+$%1 (Resource base income! Balance: $%2)", _amount, playerMoney];
+}; 
