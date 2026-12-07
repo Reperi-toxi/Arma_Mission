@@ -13,7 +13,7 @@ class VehicleSpawnMenu
             y = 0.4 * safezoneH + safezoneY;
             w = 0.2 * safezoneW;
             h = 0.05 * safezoneH;
-            action = "closeDialog 0; [] execVM 'scripts\VehicleGround\spawnOffroad.sqf';";
+            action = "closeDialog 0; [] execVM 'scripts\SpawnAlly\VehicleGround\spawnOffroad.sqf';";
         };
 
         class SpawnHunterButton: RscButton
@@ -24,7 +24,7 @@ class VehicleSpawnMenu
             y = 0.48 * safezoneH + safezoneY;
             w = 0.2 * safezoneW;
             h = 0.05 * safezoneH;
-            action = "closeDialog 0; [] execVM 'scripts\VehicleGround\spawnHunter.sqf';";
+            action = "closeDialog 0; [] execVM 'scripts\SpawnAlly\VehicleGround\spawnHunter.sqf';";
         };
 
         class CloseMenuButton: RscButton
@@ -53,7 +53,7 @@ class infantrySpawnMenu
 			y = 5.5 * GUI_GRID_H + GUI_GRID_Y;
 			w = 10 * GUI_GRID_W;
 			h = 2 * GUI_GRID_H;
-            action = "closeDialog 0; [] execVM 'scripts\squadInfantry\spawnAssaultSquad.sqf';";
+            action = "closeDialog 0; [] execVM 'scripts\SpawnAlly\SquadInfantry\spawnAssaultSquad.sqf';";
 		};
 		class CancelButton: RscButton
 		{
@@ -139,7 +139,7 @@ class MainMenu
 			y = 1.5 * GUI_GRID_H + GUI_GRID_Y;
 			w = 13.5 * GUI_GRID_W;
 			h = 3 * GUI_GRID_H;
-			action = "closeDialog 0; [] execVM 'scripts\MainMenuScripts\saveGame.sqf';";
+			action = "closeDialog 0; [] execVM 'scripts\GUI\MainMenuScripts\saveGame.sqf';";
 		};
 		class CancelButton: RscButton
 		{
@@ -168,7 +168,7 @@ class MainMenu
 			y = 1.5 * GUI_GRID_H + GUI_GRID_Y;
 			w = 13.5 * GUI_GRID_W;
 			h = 3 * GUI_GRID_H;
-			action = "closeDialog 0; [] execVM 'scripts\MainMenuScripts\teleportHQ.sqf';";
+			action = "closeDialog 0; [] execVM 'scripts\GUI\MainMenuScripts\teleportHQ.sqf';";
 		};
 		class DismissInfantryButton: RscButton
 		{
