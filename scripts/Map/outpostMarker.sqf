@@ -86,7 +86,7 @@ TAG_fnc_findHoveredOutpost = {
                 hint parseText (
                     "<t size='1.2' color='#ffaa00' align='left'>OUTPOST INTEL</t><br/>" +
                     "<t size='0.9' color='#ff6666' align='left'>Status: Guarded</t><br/><br/>" +
-                    "<t size='0.95' align='left'>Forward enemy outpost. Infantry patrols and perimeter defenses reported around the site.</t>"
+                    "<t size='0.95' align='left'>Forward enemy outpost. Used to control the area and set up roadblocks. Infantry patrols and perimeter defenses reported around the site.</t>"
                 );
             };
         };

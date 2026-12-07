@@ -48,7 +48,7 @@ if (!hasInterface) exitWith {};
             hint parseText (
                 "<t size='1.2' color='#ffaa00' align='left'>PORT INTEL</t><br/>" +
                 "<t size='0.9' color='#ff6666' align='left'>Status: Well Guarded</t><br/><br/>" +
-                "<t size='0.95' align='left'>Secondary maritime supply point. Heavy naval and lightt infantry patrols reported around the docks.</t>"
+                "<t size='0.95' align='left'>Secondary maritime supply point. Heavy naval and light infantry patrols reported around the docks.</t>"
             );
         };
     }];
