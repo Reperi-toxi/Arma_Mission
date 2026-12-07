@@ -104,6 +104,15 @@ addMissionEventHandler ["EntityCreated", {
     };
 }];
 
+// Roadblocks *********************************************************************
+/*
+// calling script which saves the specific roadblock layout with 
+respect to helipad and applies probability in the script itself
+*/
+
+execVM "scripts\Roadblock\spawnRoadblock1.sqf";
+execVM "scripts\Roadblock\spawnRoadblock2.sqf";
+
 
 // enemy garrison dynamic spawn and despawn *******************************
 // here we can edit the distance of spawn and despawn as well as the number of garrisoned enemies

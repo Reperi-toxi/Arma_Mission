@@ -1,100 +1,10 @@
-// Money and support menu; earning for killing enemies **************************************
+if (!hasInterface) exitWith {};
 
-waitUntil { !isNull (findDisplay 46) };
+waitUntil { !isNull player && { time > 0 } };
 
-(findDisplay 46) displayAddEventHandler ["KeyDown", {
-	params ["_display", "_key"];
 
-	// Key 21 is DIK_Y ("Y")
-	if (_key == 21 && !dialog) then {
-		createDialog "MainMenu";
-		true
-	} else {
-		false
-	};
-}];
 
-if (isNil "playerMoney") then {
-	playerMoney = 500;
-};
-if (isNil "usSupportLevel") then {
-	usSupportLevel = 1; // start at minimal, but its possible to have no support
-};
-
-if (isNil "usSupportLabels") then {
-	usSupportLabels = [
-        "None",
-		"Minimal",
-		"Moderate",
-        "Decent",
-		"High",
-        "Substantial",
-		"Full"
-	];
-};
-
-// Display the persistent HUD on layer 1
-1 cutRsc ["MoneyHUD", "PLAIN"];
-
-// Keep the on-screen counter synced whenever playerMoney and support changes
-[] spawn {
-	disableSerialization;
-	private _lastMoney = -1;
-	private _lastSupportLevel = -1;
-
-	while {true} do {
-		private _display = uiNamespace getVariable ["MoneyHUD_Display", displayNull];
-
-		if (!isNull _display) then {
-			if (playerMoney != _lastMoney) then {
-				private _moneyCtrl = _display displayCtrl 1001;
-				_moneyCtrl ctrlSetText format ["Money: $%1", playerMoney];
-				_lastMoney = playerMoney;
-			};
-
-			if (usSupportLevel != _lastSupportLevel) then {
-				private _supportCtrl = _display displayCtrl 1002;
-				private _idx = (usSupportLevel max 0) min ((count usSupportLabels) - 1);
-				private _label = usSupportLabels select _idx;
-				_supportCtrl ctrlSetText format ["US Support: %1", _label];
-				_lastSupportLevel = _idx;
-			};
-		};
-
-		sleep 0.2;
-	};
-};
-
-// Reward $50 for enemy soldiers, deduct $200 for civilians (minimum $0)
-addMissionEventHandler ["EntityKilled", {
-	params ["_killed", "_killer", "_instigator"];
-	
-	if (isNull _instigator) then { _instigator = UAVControl vehicle _killer select 0 };
-	if (isNull _instigator) then { _instigator = _killer };
-
-	if (_killed isKindOf "CAManBase" && { _instigator == player }) then {
-		private _killedSide = side group _killed;
-
-		if ([_killedSide, side group player] call BIS_fnc_sideIsEnemy) exitWith {
-			playerMoney = playerMoney + 50;
-			systemChat "+$50 (Enemy soldier eliminated)";
-		};
-
-		if (_killedSide == civilian) exitWith {
-			playerMoney = (playerMoney - 200) max 0;
-			systemChat format ["-$200 penalty! Civilian killed (Balance: $%1)", playerMoney];
-		};
-	};
-}];
-
-// Roadblocks *********************************************************************
-/*
-// calling script which saves the specific roadblock layout with 
-respect to helipad and applies probability in the script itself
-*/
-
-execVM "scripts\Roadblock\spawnRoadblock1.sqf";
-execVM "scripts\Roadblock\spawnRoadblock2.sqf";
+[] execVM "scripts\initEconomyHUD.sqf";
 
 // Capturing *************************************************************************
 if (!hasInterface) exitWith {};
@@ -254,6 +164,8 @@ private _outpostPairs = _sectors select { (toLower (_x select 2)) isEqualTo "out
 [] execVM "scripts\Map\unknownMarker.sqf";
 
 
+
+// close hint with PgDn button *************************************************
 [] spawn {
     // 1. Main gameplay display
     waitUntil { !isNull (findDisplay 46) };
@@ -275,3 +187,30 @@ private _outpostPairs = _sectors select { (toLower (_x select 2)) isEqualTo "out
         };
     }];
 };
+
+
+
+
+
+
+// test code *****************************************************
+if (isNil "csatKillsForRebelTrust") then {
+	csatKillsForRebelTrust = 0;
+};
+
+addMissionEventHandler ["EntityKilled", {
+	params ["_killed", "_killer", "_instigator"];
+
+	if (isNull _instigator) then { _instigator = UAVControl vehicle _killer select 0 };
+	if (isNull _instigator) then { _instigator = _killer };
+
+	if (_killed isKindOf "CAManBase" && { _instigator == player } && { side group _killed == east }) then {
+		csatKillsForRebelTrust = csatKillsForRebelTrust + 1;
+		systemChat format ["CSAT kill count toward Rebel Trust: %1/10", csatKillsForRebelTrust];
+
+		if (csatKillsForRebelTrust >= 10) then {
+			csatKillsForRebelTrust = 0;
+			[1] call fnc_changeRebelTrust;
+		};
+	};
+}];
