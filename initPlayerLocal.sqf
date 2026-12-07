@@ -210,6 +210,44 @@ private _sectors = [
     };
 } forEach _sectors;
 
-// display info on main markers
+// Proximity reveal for Outposts ******************************************************
+private _REVEAL_RADIUS = 200;
+private _REVEAL_CHECK_INTERVAL = 2;
+
+// Collect outpost flag/marker pairs from the sector list (labels are "Outpost")
+private _outpostPairs = _sectors select { (toLower (_x select 2)) isEqualTo "outpost" };
+
+[_outpostPairs, _REVEAL_RADIUS, _REVEAL_CHECK_INTERVAL] spawn {
+    params ["_pairs", "_radius", "_interval"];
+
+    // Markers we've already handled, so we stop checking them
+    private _revealed = createHashMap;
+
+    while { count _revealed < count _pairs } do {
+        if (alive player) then {
+            {
+                _x params ["_flagVar", "_marker"];
+
+                if !(_revealed getOrDefault [_marker, false]) then {
+                    // Already revealed by a captured watchtower or another script
+                    if (markerAlpha _marker > 0) then {
+                        _revealed set [_marker, true];
+                    } else {
+                        private _flag = missionNamespace getVariable [_flagVar, objNull];
+                        if (!isNull _flag && { player distance2D _flag <= _radius }) then {
+                            _marker setMarkerAlphaLocal 1;
+                            _revealed set [_marker, true];
+                        };
+                    };
+                };
+            } forEach _pairs;
+        };
+        sleep _interval;
+    };
+};
+
+// display info on markers **************************************************
 [] execVM "scripts\Map\airbaseMarker.sqf";
 [] execVM "scripts\Map\navalMarker.sqf";
+[] execVM "scripts\Map\outpostMarker.sqf";
+[] execVM "scripts\Map\towerMarker.sqf";

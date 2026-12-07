@@ -1,8 +1,17 @@
 params ["_target", "_caller", "_actionId"];
 
 private _newSide = side group _caller;
+private _marker = _target getVariable ["TAG_towerMarker", ""];
 
-// Update tower ownership globally + JIP so owning side no longer sees the capture action
+// Ensure the outpost marker is visible and marked captured for all clients (including JIP)
+if (_marker != "") then {
+    if (markerAlpha _marker == 0) then {
+        [_marker, 1] remoteExec ["setMarkerAlpha", 0, _marker];
+    };
+    [_marker, "ColorBLUFOR"] remoteExec ["setMarkerColor", 0, _marker];
+};
+
+// Update outpost ownership globally + JIP so owning side no longer sees the capture action
 _target setVariable ["TAG_towerOwner", _newSide, true];
 
 // Swap to NATO flag across all clients and JIP
@@ -18,7 +27,7 @@ _target spawn {
 // Award $1000 locally to the capturing player
 if (_caller == player) then {
     playerMoney = (missionNamespace getVariable ["playerMoney", 0]) + 1000;
-    systemChat format ["+$1000 (Tower captured! Balance: $%1)", playerMoney];
+    systemChat format ["+$1000 (Outpost captured! Balance: $%1)", playerMoney];
 };
 
 // Notify all players

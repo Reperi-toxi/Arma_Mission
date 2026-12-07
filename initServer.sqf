@@ -113,7 +113,7 @@ if (!isServer) exitWith {};
 [] spawn {
     // Format: [markerPrefix, spawnDist, despawnDist, [minEnemies, maxEnemies], patrolRadius, side]
     private _siteRules = [
-        ["Outpost_",  1100, 1200,  [14, 20],  80,  east],
+        ["Outpost_",  1100, 1200,  [14, 20],  80,  east],   // EDIT HERE !!!!!!!!!
         ["Resource_", 1000, 1100, [8, 12], 70, east],
         ["Tower_",    900,  1000,  [3, 6],   50,  east]
     ];
