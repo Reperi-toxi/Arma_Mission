@@ -115,7 +115,7 @@ if (!isServer) exitWith {};
     private _siteRules = [
         ["Outpost_",  1100, 1200,  [14, 20],  80,  east],
         ["Resource_", 1000, 1100, [8, 12], 70, east],
-        ["Tower_",    900, 1000,  [3, 6],   50,  east]
+        ["Tower_",    900,  1000,  [3, 6],   50,  east]
     ];
 
     private _allowRespawn = true; // true = can re-spawn if players return; false = permanent despawn
@@ -125,11 +125,12 @@ if (!isServer) exitWith {};
     while {true} do {
         sleep 5;
 
-        // 1. Check for sites to SPAWN
+        // 1. Check for sites to SPAWN (never spawn/respawn if captured / blue)
         {
             private _mkr = _x;
+            private _isCaptured = (getMarkerColor _mkr) == "ColorBLUFOR";
 
-            if (!(_mkr in _activeSites) && {!(_mkr in _permanentlyCleared)}) then {
+            if (!(_mkr in _activeSites) && {!(_mkr in _permanentlyCleared)} && {!_isCaptured}) then {
                 {
                     _x params ["_prefix", "_spawnDist", "_despawnDist", "_countRange", "_radius", "_side"];
 
@@ -156,7 +157,7 @@ if (!isServer) exitWith {};
             };
         } forEach allMapMarkers;
 
-        // 2. Check active sites to DESPAWN when all players are far away
+        // 2. Check active sites to DESPAWN only when all players leave past _despawnDist
         private _toRemove = [];
 
         {
@@ -166,14 +167,14 @@ if (!isServer) exitWith {};
             // Filter to alive units still around the site
             private _aliveUnits = _trackedUnits select {alive _x && {!isNull _x}};
 
-            // If all garrison units were killed, mark site cleared so it doesn't refill
+            // If all garrison units were killed, remove from active sites
             if (count _aliveUnits == 0) then {
                 _toRemove pushBack _mkr;
                 if (!_allowRespawn) then {
                     _permanentlyCleared pushBackUnique _mkr;
                 };
             } else {
-                // Despawn only when NO player is within _despawnDist
+                // Despawn only when NO player is within _despawnDist (surviving enemies stay if captured)
                 if ({_x distance2D _mkrPos <= _despawnDist} count allPlayers == 0) then {
                     private _groupsToDelete = [];
                     {

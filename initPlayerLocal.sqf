@@ -97,14 +97,6 @@ execVM "scripts\Roadblock\spawnRoadblock1.sqf";
 execVM "scripts\Roadblock\spawnRoadblock2.sqf";
 
 // Capturing *************************************************************************
-/*
-To simplify each flag's init, we define global function which expects parameters:
-"_flag" and "_marker" (optional)
-Then we attach to the existing flags, but we must use the same naming convention:
-Flag_tower_N for flags
-tower N (for markers)
-*/
-
 if (!hasInterface) exitWith {};
 
 // Wait until player and mission clock are ready
@@ -121,8 +113,8 @@ private _TAG_captureScripts = createHashMapFromArray [
     Generalizes capture hold-action setup for Towers, Outposts, and Resources.
     Params:
       0: _flag   - Flagpole object
-      1: _marker - Map marker name (optional, e.g. "Tower_1", "Outpost_1", "Resource_1")
-      2: _label  - Sector type text (optional: "Tower", "Outpost", or "Resource"; defaults to "Sector")
+      1: _marker - Map marker name (e.g. "Tower_1", "Outpost_1", "Resource_1")
+      2: _label  - Sector type text ("Tower", "Outpost", or "Resource")
       3: _script - Capture script path (optional; resolved from _label if omitted)
 */
 TAG_fnc_setupFlag = {
@@ -193,30 +185,30 @@ TAG_fnc_setupFlag = {
     ] call BIS_fnc_holdActionAdd;
 };
 
-// Attach to all Towers, Outposts, and Resources
+// Attach to all Towers, Outposts, and Resources (using variable names as strings)
 private _sectors = [
     // Towers
-    [Flag_tower_1, "Tower_1", "Tower"],
-    [Flag_tower_2, "Tower_2", "Tower"],
-    [Flag_tower_3, "Tower_3", "Tower"],
-    [Flag_tower_4, "Tower_4", "Tower"],
+    ["Flag_tower_1", "Tower_1", "Tower"],
+    ["Flag_tower_2", "Tower_2", "Tower"],
+    ["Flag_tower_3", "Tower_3", "Tower"],
+    ["Flag_tower_4", "Tower_4", "Tower"],
 
     // Outposts
-    [Flag_outpost_1, "Outpost_1", "Outpost"]
+    ["Flag_outpost_1", "Outpost_1", "Outpost"]
 
-    // Resources (add more as placed in Eden)
-    //[Flag_resource_1, "Resource_1", "Resource"]
+    // Resources (uncomment as placed in Eden)
+    // ["Flag_resource_1", "Resource_1", "Resource"]
 ];
 
 {
-    _x params ["_flag", "_marker", "_label"];
-    if (!isNil "_flag") then {
+    _x params ["_flagVar", "_marker", "_label"];
+    private _flag = missionNamespace getVariable [_flagVar, objNull];
+    if (!isNull _flag) then {
         [_flag, _marker, _label] call TAG_fnc_setupFlag;
     } else {
-        diag_log format ["[TAG_fnc_setupFlag] Flag variable undefined for marker %1", _marker];
+        diag_log format ["[TAG_fnc_setupFlag] Flag object missing for %1 (%2)", _flagVar, _marker];
     };
 } forEach _sectors;
-
 
 // display info on main markers
 [] execVM "scripts\Map\airbaseMarker.sqf";
