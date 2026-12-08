@@ -100,7 +100,8 @@ private _sectors = [
     ["Flag_outpost_2", "Outpost_2", "Outpost"],
 
     // Resources 
-    ["Flag_resource_1", "Resource_1", "Resource"]
+    ["Flag_resource_1", "Resource_1", "Resource"],
+    ["Flag_resource_2", "Resource_2", "Resource"]
 ];
 
 {
