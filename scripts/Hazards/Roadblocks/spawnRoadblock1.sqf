@@ -1,17 +1,22 @@
 if (!isServer) exitWith {};
 
-private _chance = 0.6; 
-private _anchorNames = ["location2_1", "location2_2"]; 
+private _chance = 1.0; 
+// locationx_y wher x is the index of roadblock and y is index of possible roadblock position
+private _anchorNames = ["location1_1", "location1_2", "location1_3", "location1_4"]; 
 private _anchors = _anchorNames apply { missionNamespace getVariable [_x, objNull] };
 
 // [className, relPosATL, relDir, isMan, sideId]
 private _items = [
-    ["Land_CncBarrier_stripes_F",[-2.20679,-7.89392,-0.0521321],-0.890808,false,-1],
-    ["Land_CncBarrier_stripes_F",[1.50562,6.52585,0.00275135],-0.889526,false,-1],
-    ["CUP_O_GAZ_Vodnik_AGS_RU",[-0.272217,-0.0732117,-0.0495868],-39.8953,false,-1],
-    ["CUP_O_RU_Soldier_MG_VDV_EMR",[1.26929,5.03622,0.00377846],2.66901,true,0],
-    ["CUP_O_RU_Soldier_MG_VDV_EMR",[2.83228,0.429199,0.0126467],168.785,true,0],
-    ["CUP_O_RU_Soldier_MG_VDV_EMR",[-2.24878,-6.4346,-0.0474672],175.326,true,0]
+    ["CUP_O_KORD_high_RU",[-1.60364,14.6351,-0.0077157],-3.29742,false,-1],
+    ["Land_BagFence_Round_F",[-1.46375,16.2458,0],179.713,false,-1],
+    ["CUP_O_RU_Soldier",[-4.64722,8.91772,0.00143909],-3.29742,true,0],
+    ["CUP_O_UAZ_AMB_RU",[3.66016,-14.3907,0.019804],146.006,false,-1],
+    ["Wire",[-0.0666504,-8.92297,0],-3.93054,false,-1],
+    ["CUP_O_RU_Soldier_Saiga_VDV_EMR",[0.792358,-12.0316,0.00143909],179.191,true,0],
+    ["CUP_O_RU_Soldier_VDV_EMR",[6.53503,-13.788,0.00143909],15.8884,true,0],
+    ["Fort_RazorWire",[0.116455,-4.10913,1.52588e-05],91.2474,false,-1],
+    ["Wire",[0.14209,8.70154,0],-179.988,false,-1],
+    ["Fort_RazorWire",[0.298828,3.94324,0],91.117,false,-1]
 ];
 
 private _allSpawned = [];
@@ -23,6 +28,7 @@ private _allSpawned = [];
         private _dir = getDir _logic;
         private _grp = grpNull;
         private _units = [];
+        private _statics = [];
 
         {
             _x params ["_cls", "_relPos", "_relDir", "_isMan", "_sideId"];
@@ -55,10 +61,27 @@ private _allSpawned = [];
                 _o setVectorUp (surfaceNormal _groundPos);
 
                 _allSpawned pushBack _o;
+
+                if (_o isKindOf "StaticWeapon") then {
+                    _statics pushBack _o;
+                };
             };
         } forEach _items;
 
-        // Keep foot soldiers stationed at their spawned positions
+        // Seat an available soldier from this roadblock onto any static weapon
+        {
+            private _gun = _x;
+            if (_gun emptyPositions "gunner" > 0) then {
+                {
+                    if (vehicle _x isEqualTo _x) exitWith {
+                        _x assignAsGunner _gun;
+                        _x moveInGunner _gun;
+                    };
+                } forEach _units;
+            };
+        } forEach _statics;
+
+        // Keep unmounted soldiers stationed at their spawned positions
         if (!isNull _grp) then {
             private _wp = _grp addWaypoint [_logic modelToWorld [0, 0, 0], 0];
             _wp setWaypointType "HOLD";
@@ -74,4 +97,4 @@ private _allSpawned = [];
     };
 } forEach _anchors;
 
-missionNamespace setVariable ["Roadblock2_Entities", _allSpawned, true];
+missionNamespace setVariable ["Roadblock1_Entities", _allSpawned, true];

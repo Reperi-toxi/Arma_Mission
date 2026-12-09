@@ -36,7 +36,8 @@ private _unitPool = switch (_side) do {
             "CUP_O_RU_Soldier_LAT_VDV_EMR",
             "CUP_O_RU_Medic_VDV_EMR",
             "CUP_O_RU_Soldier_AA_VDV_EMR",
-            "CUP_O_RU_Soldier_MG_VDV_EMR"
+            "CUP_O_RU_Soldier_MG_VDV_EMR",
+            "CUP_O_RU_Soldier_Marksman_EMR"
         ]
     };
     case resistance: {
