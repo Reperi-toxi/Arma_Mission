@@ -1,15 +1,18 @@
 if (!isServer) exitWith {};
 
-private _searchRadius = 500;     // How far from each Outpost_X marker to look for roads
-private _minesPerOutpost = 10;    // Total mines to place near each outpost
-private _minRoadSpacing = 70;    // Minimum meters between placed mines so they don't stack
+private _searchRadius = 900;       // Road search radius around each Outpost_X marker
+private _atPerOutpost = 3;         // ATMines per outpost
+private _tripPerOutpost = 5;       // Tripwire mines per outpost
+private _minRoadSpacing = 70;      // Minimum meters between any two mines
+private _maxAttempts = 60;         // Attempts per mine type, per outpost
 
-// Helper: spawn an ATMine in a wheel track and create hidden marker MineAT_1, MineAT_2, ...
+private _atIdx = [1];
+private _tripIdx = [1];
+
 private _fnc_spawnATMine = {
     params ["_pos", "_roadDir", "_idxRef"];
     private _idx = _idxRef select 0;
 
-    // Offset to left or right tire track so vehicles don't straddle over a dead-center mine
     private _trackOffset = selectRandom [-1.1, 1.1];
     private _minePos = _pos getPos [_trackOffset, _roadDir + 90];
 
@@ -27,12 +30,10 @@ private _fnc_spawnATMine = {
     [_mine, _markerName]
 };
 
-// Helper: spawn an RHS tripwire mine and create hidden marker Mine_1, Mine_2, ...
 private _fnc_spawnTripMine = {
     params ["_pos", "_roadDir", "_idxRef"];
     private _idx = _idxRef select 0;
 
-    // Place near road edge/lane and orient tripwire across the road
     private _sideOffset = selectRandom [-1.5, 1.5];
     private _minePos = _pos getPos [_sideOffset, _roadDir + 90];
 
@@ -50,20 +51,16 @@ private _fnc_spawnTripMine = {
     [_mine, _markerName]
 };
 
-// Collect markers named Outpost_1, Outpost_2, Outpost_3, ...
+// Collect Outpost_1, Outpost_2, ...
 private _outpostMarkers = [];
 private _i = 1;
-while { true } do {
-    private _marker = format ["Outpost_%1", _i];
-    if (getMarkerColor _marker isEqualTo "") exitWith {};
-    _outpostMarkers pushBack _marker;
+while { getMarkerColor format ["Outpost_%1", _i] isNotEqualTo "" } do {
+    _outpostMarkers pushBack format ["Outpost_%1", _i];
     _i = _i + 1;
 };
 
 private _placedPositions = [];
 private _mineMarkers = [];
-private _atIdx = [1];
-private _tripIdx = [1];
 
 {
     private _pos = getMarkerPos _x;
@@ -71,34 +68,35 @@ private _tripIdx = [1];
         !isNull _x && { isOnRoad (getPosATL _x) }
     };
 
-    if !(_roads isEqualTo []) then {
-        private _count = 0;
-        private _attempts = 0;
+    if (_roads isNotEqualTo []) then {
+        {
+            _x params ["_wanted", "_spawnFn", "_idxRef"];
 
-        while { _count < _minesPerOutpost && { _attempts < 30 } } do {
-            _attempts = _attempts + 1;
-            private _road = selectRandom _roads;
-            private _roadPos = getPosATL _road;
+            private _count = 0;
+            private _attempts = 0;
 
-            // Avoid placing mines right on top of one another
-            private _tooClose = (_placedPositions findIf { (_x distance2D _roadPos) < _minRoadSpacing }) != -1;
-            if (!_tooClose) then {
-                private _info = getRoadInfo _road;
-                private _roadDir = if !(_info isEqualTo []) then { _road getDir (_info select 6) } else { random 360 };
+            while { _count < _wanted && { _attempts < _maxAttempts } } do {
+                _attempts = _attempts + 1;
+                private _road = selectRandom _roads;
+                private _roadPos = getPosATL _road;
 
-                // Alternate or randomize between ATMine and RHS tripwire mine
-                private _spawnData = if (random 1 < 0.5) then {
-                    [_roadPos, _roadDir, _atIdx] call _fnc_spawnATMine
-                } else {
-                    [_roadPos, _roadDir, _tripIdx] call _fnc_spawnTripMine
+                if ((_placedPositions findIf { (_x distance2D _roadPos) < _minRoadSpacing }) == -1) then {
+                    private _info = getRoadInfo _road;
+                    private _roadDir = if (_info isNotEqualTo []) then {
+                        _road getDir (_info select 6)
+                    } else { random 360 };
+
+                    ([_roadPos, _roadDir, _idxRef] call _spawnFn) params ["_mine", "_markerName"];
+
+                    _mineMarkers pushBack _markerName;
+                    _placedPositions pushBack _roadPos;
+                    _count = _count + 1;
                 };
-
-                _spawnData params ["_mine", "_markerName"];
-                _mineMarkers pushBack _markerName;
-                _placedPositions pushBack (getPosATL _mine);
-                _count = _count + 1;
             };
-        };
+        } forEach [
+            [_atPerOutpost,   _fnc_spawnATMine,   _atIdx],
+            [_tripPerOutpost, _fnc_spawnTripMine, _tripIdx]
+        ];
     };
 } forEach _outpostMarkers;
 

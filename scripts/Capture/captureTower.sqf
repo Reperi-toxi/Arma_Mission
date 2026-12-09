@@ -16,7 +16,7 @@ _target spawn {
 };
 
 // Reveal nearby hidden "Outpost_*", "Resource_*", "MineAT_*", and "Mine_*" markers within 1200m
-private _scanRadius = 111200;
+private _scanRadius = 1500;
 private _revealedOutposts = 0;
 private _revealedResources = 0;
 private _revealedATMines = 0;

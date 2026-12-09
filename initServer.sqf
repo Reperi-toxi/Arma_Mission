@@ -104,7 +104,7 @@ addMissionEventHandler ["EntityCreated", {
     };
 }];
 
-// Roadblocks and mines *********************************************************************
+// Roadblocks and mines (tripwire + AT) *********************************************************************
 /*
 // calling script which saves the specific roadblock layout with 
 respect to helipad and applies probability in the script itself
@@ -112,7 +112,6 @@ respect to helipad and applies probability in the script itself
 
 execVM "scripts\Hazards\Roadblocks\spawnRoadblock1.sqf";
 execVM "scripts\Hazards\Roadblocks\spawnRoadblock2.sqf";
-execVM "scripts\Hazards\Mines\spawnMineAT.sqf";
 execVM "scripts\Hazards\Mines\spawnMine.sqf";
 
 
