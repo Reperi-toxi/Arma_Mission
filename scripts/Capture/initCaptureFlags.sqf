@@ -89,22 +89,23 @@ TAG_fnc_setupFlag = {
 
 // Attach to all Towers, Outposts, and Resources (using variable names as strings)
 private _sectors = [
-    // Towers
-    ["Flag_tower_1", "Tower_1", "Tower"],
-    ["Flag_tower_2", "Tower_2", "Tower"],
-    ["Flag_tower_3", "Tower_3", "Tower"],
-    ["Flag_tower_4", "Tower_4", "Tower"],
 
     // Outposts
     ["Flag_outpost_1", "Outpost_1", "Outpost"],
     ["Flag_outpost_2", "Outpost_2", "Outpost"],
     ["Flag_outpost_3", "Outpost_3", "Outpost"],
     ["Flag_outpost_4", "Outpost_4", "Outpost"],
+    ["Flag_outpost_5", "Outpost_5", "Outpost"],
+    ["Flag_outpost_6", "Outpost_6", "Outpost"],
+    ["Flag_outpost_7", "Outpost_7", "Outpost"],
+    ["Flag_outpost_8", "Outpost_8", "Outpost"],
 
     // Resources 
     ["Flag_resource_1", "Resource_1", "Resource"],
     ["Flag_resource_2", "Resource_2", "Resource"],
-    ["Flag_resource_3", "Resource_3", "Resource"]
+    ["Flag_resource_3", "Resource_3", "Resource"],
+    ["Flag_resource_4", "Resource_4", "Resource"],
+    ["Flag_resource_5", "Resource_5", "Resource"]
 ];
 
 {

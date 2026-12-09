@@ -2,21 +2,16 @@ if (!hasInterface) exitWith {};
 
 waitUntil { !isNull player && { time > 0 } };
 
-
 // money, US support and rebel trust
 [] execVM "scripts\GUI\initEconomyHUD.sqf";
+
 
 // Capturing *************************************************************************
 [] execVM "scripts\Capture\initCaptureFlags.sqf";
 
 
-// display info on markers **************************************************
-[] execVM "scripts\Map\airbaseMarker.sqf";
-[] execVM "scripts\Map\navalMarker.sqf";
-[] execVM "scripts\Map\outpostMarker.sqf";
-[] execVM "scripts\Map\towerMarker.sqf";
-[] execVM "scripts\Map\unknownMarker.sqf";
-[] execVM "scripts\Map\resourceMarker.sqf";
+// display info on map **************************************************
+[] execVM "scripts\Map\initMarkers.sqf";
 
 
 // close hint with PgDn button *************************************************
