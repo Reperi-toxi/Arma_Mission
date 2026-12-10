@@ -1,13 +1,23 @@
 if (!isServer) exitWith {};
 
-
-// statics look-around
+// statics look-around **************************************
 
 TAG_fnc_isStaticAI = {
     params ["_unit"];
     private _veh = vehicle _unit;
-    ((_veh != _unit) && {_veh isKindOf "StaticWeapon"})
-    || {(_veh == _unit) && {!(_unit checkAIFeature "MOVE")}}
+
+    // Artillery pieces are never scanned (scanning would pull the gun off its fire mission)
+    private _isArty = (_veh != _unit) && {
+        (_veh getVariable ["TAG_noScan", false])
+        || {getNumber (configOf _veh >> "artilleryScanner") > 0}
+    };
+
+    if (_isArty) then {
+        false
+    } else {
+        ((_veh != _unit) && {_veh isKindOf "StaticWeapon"})
+        || {(_veh == _unit) && {!(_unit checkAIFeature "MOVE")}}
+    }
 };
 
 TAG_fnc_startStaticScan = {
@@ -49,7 +59,7 @@ TAG_fnc_startStaticScan = {
                 _unit doWatch objNull;
             };
 
-            sleep (2 + random 3); // 2x more frequent (2s - 5s)
+            sleep (2 + random 3);
         };
 
         if (!isNull _unit) then {
@@ -67,6 +77,7 @@ TAG_fnc_startStaticScan = {
 } forEach allUnits;
 
 // SPAWN & BOARDING EVENT HANDLERS
+
 
 // GetInMan is a unit event handler, so it is added per unit (once).
 TAG_fnc_addGetInEH = {
@@ -119,52 +130,5 @@ execVM "scripts\Hazards\Mines\spawnMine.sqf";
 
 [] execVM "scripts\Garrison\initGarrison.sqf";
 
-
-
-
-if (!isServer) exitWith {};
-
-// 1. Spawn the crate (or reference an existing editor object instead)
-private _box = createVehicle ["B_supplyCrate_F", getMarkerPos "arsenal_spawn", [], 0, "NONE"];
-clearWeaponCargoGlobal _box;
-clearMagazineCargoGlobal _box;
-clearItemCargoGlobal _box;
-clearBackpackCargoGlobal _box;
-
-// 2. Initialize the Virtual Arsenal on the box (false = do NOT allow full/unrestricted arsenal)
-["AmmoboxInit", [_box, false]] call BIS_fnc_arsenal;
-
-// 3. Whitelist Weapons
-[_box, [
-    "arifle_MX_F",
-    "arifle_MX_ACO_pointer_F",
-    "hgun_P07_F"
-], true] call BIS_fnc_addVirtualWeaponCargo;
-
-// 4. Whitelist Magazines & Throwables/Explosives
-[_box, [
-    "30Rnd_65x39_caseless_mag",
-    "16Rnd_9x21_Mag",
-    "HandGrenade",
-    "SmokeShell"
-], true] call BIS_fnc_addVirtualMagazineCargo;
-
-// 5. Whitelist Uniforms, Vests, Headgear, Optics, Attachments, Meds
-[_box, [
-    "U_B_CombatUniform_mcam",
-    "V_PlateCarrier1_rgr",
-    "H_HelmetB",
-    "optic_Aco",
-    "acc_pointer_IR",
-    "FirstAidKit",
-    "ItemMap",
-    "ItemCompass",
-    "ItemWatch",
-    "ItemRadio"
-], true] call BIS_fnc_addVirtualItemCargo;
-
-// 6. Whitelist Backpacks
-[_box, [
-    "B_AssaultPack_rgr",
-    "B_Kitbag_rgr"
-], true] call BIS_fnc_addVirtualBackpackCargo;
+// enemy artillery support *********************************************************
+[art1, "", 4, 90, 1.5, 50, 1500] execVM "scripts\artyController.sqf";
