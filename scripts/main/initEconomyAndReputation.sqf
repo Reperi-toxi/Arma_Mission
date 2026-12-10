@@ -14,6 +14,10 @@ waitUntil { !isNull (findDisplay 46) };
 	};
 }];
 
+// preload prices for vehicles and info
+call compile preprocessFileLineNumbers "scripts\main\initVehiclePrices.sqf";   
+
+
 if (isNil "playerMoney") then {
 	playerMoney = 500;
 };
@@ -48,7 +52,15 @@ if (isNil "rebelTrustLabels") then {
 };
 
 // Display the persistent HUD on layer 1
-1 cutRsc ["MoneyHUD", "PLAIN"];
+1 cutRsc ["HUD", "PLAIN"];
+
+
+
+
+
+
+
+
 
 // Keep the on-screen counters synced whenever money, US support, or Rebel trust changes
 [] spawn {
@@ -58,7 +70,7 @@ if (isNil "rebelTrustLabels") then {
 	private _lastRebelTrust = -1;
 
 	while {true} do {
-		private _display = uiNamespace getVariable ["MoneyHUD_Display", displayNull];
+		private _display = uiNamespace getVariable ["HUD_Display", displayNull];
 
 		if (!isNull _display) then {
 			if (playerMoney != _lastMoney) then {
@@ -88,6 +100,32 @@ if (isNil "rebelTrustLabels") then {
 	};
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Helper functions to adjust levels safely and notify the player
 fnc_changeUSSupport = {
 	params ["_delta"];
@@ -108,6 +146,15 @@ fnc_changeRebelTrust = {
 		systemChat format ["Rebel Trust is now: %1", rebelTrustLabels select rebelTrustLevel];
 	};
 };
+
+
+
+
+
+
+
+
+
 
 // Reward $50 for enemy soldiers, deduct $200 for civilians (minimum $0)
 addMissionEventHandler ["EntityKilled", {
