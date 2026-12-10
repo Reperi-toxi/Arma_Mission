@@ -19,7 +19,7 @@ call compile preprocessFileLineNumbers "scripts\main\initVehiclePrices.sqf";
 
 
 if (isNil "playerMoney") then {
-	playerMoney = 500;
+	playerMoney = 50000;
 };
 
 if (isNil "usSupportLevel") then {

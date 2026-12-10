@@ -10,11 +10,16 @@ No need to edit VehicleSpawnMenu.hpp, menu change is dynamically handled by init
 
 // Classname => [displayName, price]
 mission_vehicleCatalog = createHashMapFromArray [
+    // GROUND ***************
 	["C_Offroad_01_F",            ["Offroad", 250]],
 	["B_MRAP_01_F",               ["Hunter", 700]],
-	["B_Boat_Armed_01_minigun_F", ["Assault Boat", 250]],
 	["M1240A1_OGPK_M2_NATO",      ["M2 Hunter", 800]],
-	["B_Quadbike_01_F",           ["Quad bike", 50]]
+	["B_Quadbike_01_F",           ["Quad bike", 50]],
+
+    // NAVAL ****************
+    ["B_T_Boat_Transport_01_F",  ["Assault Boat (unarmed)", 250]],
+    ["B_Boat_Armed_01_minigun_F", ["Speedboat (minigun)", 600]],
+    ["CUP_B_LCU1600_HIL", ["LCU1600", 850]]
 ];
 
 // Helper: returns [displayName, price] from mission_vehicleCatalog

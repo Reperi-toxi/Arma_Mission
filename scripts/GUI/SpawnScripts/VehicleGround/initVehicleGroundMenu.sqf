@@ -1,7 +1,7 @@
 params ["_display"];
 
 // ===== The only thing you edit when adding a vehicle =====
-private _vehicles = ["C_Offroad_01_F", "B_MRAP_01_F", "M1240A1_OGPK_M2_NATO", "B_Quadbike_01_F"];
+private _vehicles = ["B_Quadbike_01_F","C_Offroad_01_F", "B_MRAP_01_F", "M1240A1_OGPK_M2_NATO"];
 private _cols = 3;      // cards per row
 private _maxViewH = 0.6; // max height of the scrolling area (fraction of screen); more cards scroll
 // =========================================================
