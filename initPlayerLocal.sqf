@@ -3,7 +3,7 @@ if (!hasInterface) exitWith {};
 waitUntil { !isNull player && { time > 0 } };
 
 // money, US support and rebel trust
-[] execVM "scripts\GUI\initEconomyHUD.sqf";
+[] execVM "scripts\main\initEconomyAndReputation.sqf";
 
 
 // Capturing *************************************************************************

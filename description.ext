@@ -12,6 +12,6 @@ class CfgMusic
     class IntroTheme
     {
         name = "Intro Theme";
-        sound[] = {"Sound\introMusic.ogg", db+0, 1.0};
+        sound[] = {"sound\introMusic.ogg", db+0, 1.0};
     };
 };
