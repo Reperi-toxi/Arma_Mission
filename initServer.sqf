@@ -131,4 +131,6 @@ execVM "scripts\Hazards\Mines\spawnMine.sqf";
 [] execVM "scripts\Garrison\initGarrison.sqf";
 
 // enemy artillery support *********************************************************
-[art1, "", 4, 90, 1.5, 50, 1500] execVM "scripts\artyController.sqf";
+if (!isNil "art1" && { !isNull art1 }) then {
+    [art1, "", 4, 90, 1.5, 50, 1500] execVM "scripts\artyController.sqf";
+};

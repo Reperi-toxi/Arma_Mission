@@ -10,10 +10,10 @@ params [
     ["_maxSpotDist", 1500]
 ];
 
-if (isNil "_arty" || { isNull _arty }) exitWith {
-    diag_log "ARTY: _arty is null/nil. Is the variable name correct and does the object exist?";
-    systemChat "ARTY: _arty is null";
-};
+if (isNil "_arty" || { isNull _arty }) exitWith {};
+
+// Keep the static look-around script away from this gun
+_arty setVariable ["TAG_noScan", true];
 
 // Wait for the crew to exist (up to 10 s)
 private _t = 0;
@@ -24,19 +24,13 @@ if (_ammo isEqualTo "") then {
     private _types = getArtilleryAmmo [_arty];
     if (_types isNotEqualTo []) then { _ammo = _types select 0; };
 };
-if (_ammo isEqualTo "") exitWith {
-    diag_log "ARTY: artillery has no ammo types";
-    systemChat "ARTY: no ammo types";
-};
+if (_ammo isEqualTo "") exitWith {};
 
 // Prevent the gunner from engaging on his own
 { _x disableAI "AUTOTARGET"; _x disableAI "TARGET"; } forEach crew _arty;
 
 private _side = side group (gunner _arty);
 private _lastFire = -_cooldown;
-
-diag_log format ["ARTY: started arty=%1 gunner=%2 ammo=%3 side=%4", _arty, gunner _arty, _ammo, _side];
-systemChat format ["ARTY: started gunner=%1 ammo=%2 side=%3", gunner _arty, _ammo, _side];
 
 while { alive _arty && { ({ alive _x } count crew _arty) > 0 } } do {
 
@@ -49,8 +43,6 @@ while { alive _arty && { ({ alive _x } count crew _arty) > 0 } } do {
             alive _x && { (_side getFriend side group _x) < 0.6 }
         };
 
-        systemChat format ["ARTY: spotters=%1 enemies=%2", count _spotters, count _enemies];
-
         private _best = [0, objNull, objNull];
         {
             private _player = _x;
@@ -61,8 +53,6 @@ while { alive _arty && { ({ alive _x } count crew _arty) > 0 } } do {
                 };
             } forEach _spotters;
         } forEach _enemies;
-
-        systemChat format ["ARTY: best knowledge=%1 (need %2)", _best#0, _minKnows];
 
         if ((_best#0) >= _minKnows) then {
             _best params ["", "_spotter", "_target"];
@@ -76,17 +66,17 @@ while { alive _arty && { ({ alive _x } count crew _arty) > 0 } } do {
                 _basePos = _basePos vectorAdd [(_vel#0) * _eta * 0.7, (_vel#1) * _eta * 0.7, 0];
             };
 
-            private _inRange = _basePos inRangeOfArtillery [[_arty], _ammo];
-            systemChat format ["ARTY: target=%1 eta=%2 inRange=%3", _target, _eta, _inRange];
-
-            if (_inRange) then {
+            if (_basePos inRangeOfArtillery [[_arty], _ammo]) then {
                 _lastFire = time;
+
+                // The only message: shown once when the fire mission starts
+                ["Enemy artillery is firing!"] remoteExec ["hint", 0];
+
                 [_arty, _basePos, _ammo, _rounds, _spread] spawn {
                     params ["_arty", "_center", "_ammo", "_rounds", "_spread"];
                     for "_i" from 1 to _rounds do {
                         if (!alive _arty || { isNull gunner _arty }) exitWith {};
                         private _p = _center getPos [random _spread, random 360];
-                        systemChat format ["ARTY: firing round %1 at %2", _i, _p];
                         (gunner _arty) doArtilleryFire [_p, _ammo, 1];
                         sleep (4 + random 2);
                     };
@@ -96,6 +86,3 @@ while { alive _arty && { ({ alive _x } count crew _arty) > 0 } } do {
     };
     sleep 5;
 };
-
-systemChat "ARTY: loop ended (gun or crew dead)";
-diag_log "ARTY: loop ended";
