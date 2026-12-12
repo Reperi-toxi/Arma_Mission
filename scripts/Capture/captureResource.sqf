@@ -3,7 +3,7 @@ params ["_target", "_caller", "_actionId"];
 private _newSide = side group _caller;
 private _marker = _target getVariable ["TAG_resourceMarker", ""];
 private _payoutAmount = 200;
-private _payoutInterval = 10; // 5 minutes in seconds
+private _payoutInterval = 300; // 5 minutes in seconds
 
 // Ensure the resource base marker is visible and marked captured for all clients (including JIP)
 if (_marker != "") then {

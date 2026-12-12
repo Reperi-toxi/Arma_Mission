@@ -1,3 +1,8 @@
+// AI
+
+[] execVM "ai\initAI.sqf";
+
+
 // Statics scan (exclude arty)***********************************************
 
 [] execVM "AI\staticScan.sqf"
