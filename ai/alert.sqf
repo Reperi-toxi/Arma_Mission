@@ -1,10 +1,10 @@
 if (!isServer) exitWith {};
 
-// --- CONFIGURATION ---
+
 TAG_EnemySide = east;          // east (OPFOR), west (BLUFOR), or independent
 TAG_AlertRadius = 200;         // Share player location to allies within 200m
-TAG_SpotDistance = 0.8;       // 0.0 to 1.0 (spots targets from further away)
-TAG_SpotTime = 0.80;           // 0.0 to 1.0 (faster target recognition/reaction)
+TAG_SpotDistance = 0.95;       // 0.0 to 1.0 (spots targets from further away)
+TAG_SpotTime = 0.90;           // 0.0 to 1.0 (faster target recognition/reaction)
 TAG_TacticalSkill = 0.85;      // Commanding, courage, and tactical handling
 
 TAG_fnc_enhanceAI = {
@@ -22,6 +22,11 @@ TAG_fnc_enhanceAI = {
     _unit enableAI "COVER";
     _unit enableAI "AUTOCOMBAT";
     _unit enableAI "SUPPRESSION";
+
+    // Attach smoke/utility handlers if ai\utility.sqf is loaded
+    if (!isNil "TAG_fnc_initUtility") then {
+        [_unit] call TAG_fnc_initUtility;
+    };
 };
 
 // Apply skill upgrades to existing enemies
@@ -45,7 +50,7 @@ addMissionEventHandler ["EntityCreated", {
     };
 }];
 
-// 200m Radio / Alert Loop
+// 200m radio alert + Flank Loop (Infantry on foot only)
 [] spawn {
     while {true} do {
         sleep 2;
@@ -67,8 +72,9 @@ addMissionEventHandler ["EntityCreated", {
                 private _spotter = _nearEnemies select _spotterIndex;
                 private _spottedGroups = [];
 
+                // Only alert infantry on foot (isNull objectParent _x excludes helicopter/vehicle crews)
                 private _alliesIn200m = (_spotter nearEntities ["CAManBase", TAG_AlertRadius]) select {
-                    alive _x && {side _x == TAG_EnemySide} && {!isPlayer _x}
+                    alive _x && {side _x == TAG_EnemySide} && {!isPlayer _x} && {isNull objectParent _x}
                 };
 
                 {
@@ -82,7 +88,7 @@ addMissionEventHandler ["EntityCreated", {
                             _grp setSpeedMode "NORMAL";
                         };
 
-                        // Call external flank script on nearby supporting squads
+                        // Call external flank script on nearby supporting infantry squads
                         if (_grp != group _spotter && {!isNil "TAG_fnc_flankTarget"}) then {
                             [_grp, _targetPlayer] call TAG_fnc_flankTarget;
                         };

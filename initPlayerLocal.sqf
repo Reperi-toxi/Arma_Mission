@@ -17,25 +17,3 @@ waitUntil { !isNull player && { time > 0 } };
 // close hint with PgDn button *************************************************
 [] execVM "scripts\GUI\closeHint.sqf";
 
-
-// test code *****************************************************
-if (isNil "csatKillsForRebelTrust") then {
-	csatKillsForRebelTrust = 0;
-};
-
-addMissionEventHandler ["EntityKilled", {
-	params ["_killed", "_killer", "_instigator"];
-
-	if (isNull _instigator) then { _instigator = UAVControl vehicle _killer select 0 };
-	if (isNull _instigator) then { _instigator = _killer };
-
-	if (_killed isKindOf "CAManBase" && { _instigator == player } && { side group _killed == east }) then {
-		csatKillsForRebelTrust = csatKillsForRebelTrust + 1;
-		systemChat format ["CSAT kill count toward Rebel Trust: %1/10", csatKillsForRebelTrust];
-
-		if (csatKillsForRebelTrust >= 10) then {
-			csatKillsForRebelTrust = 0;
-			[1] call fnc_changeRebelTrust;
-		};
-	};
-}];
