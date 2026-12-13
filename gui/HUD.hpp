@@ -51,6 +51,39 @@ class RscTitles
 				sizeEx = 0.045;
 				colorText[] = {0.82, 0.68, 0.45, 0.95}; // Warm amber/tan tone
 			};
+			class WaterIcon: RscText
+			{
+				idc = 1023;
+				style = 48;
+				text = "icons\water.paa";
+				x = 0.510 * safezoneW + safezoneX;
+				y = 0.066 * safezoneH + safezoneY;
+				w = 0.022 * safezoneW;
+				h = 0.036 * safezoneH;
+				colorText[] = {0.3, 0.6, 0.9, 1};
+			};
+			class WaterBG: RscText
+			{
+				idc = 1021;
+				x = 0.535 * safezoneW + safezoneX;
+				y = 0.076 * safezoneH + safezoneY;
+				w = 0.075 * safezoneW;
+				h = 0.016 * safezoneH;
+				colorBackground[] = {0, 0, 0, 0.5};
+			};
+			class WaterFill: RscText
+			{
+				idc = 1022;
+				x = 0.535 * safezoneW + safezoneX;
+				y = 0.076 * safezoneH + safezoneY;
+				w = 0.075 * safezoneW;
+				h = 0.016 * safezoneH;
+				colorBackground[] = {0.3, 0.6, 0.9, 0.9};
+			};
+
+
+
+
 		};
 	};
 };

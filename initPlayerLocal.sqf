@@ -17,3 +17,4 @@ waitUntil { !isNull player && { time > 0 } };
 // close hint with PgDn button *************************************************
 [] execVM "scripts\GUI\closeHint.sqf";
 
+[] execVM "scripts\thirst.sqf"
