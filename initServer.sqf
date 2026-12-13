@@ -9,3 +9,8 @@
 // enemy garrison *******************************
 [] execVM "scripts\Garrison\initGarrison.sqf";
 
+
+
+// civilian filled cities
+
+[] execVM "scripts\Civilian\initCity.sqf"
